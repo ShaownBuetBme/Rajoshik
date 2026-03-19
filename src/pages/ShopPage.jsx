@@ -6,6 +6,80 @@ import ProductCard from "../components/ProductCard";
 const CATEGORIES = ["All", "Men", "Women", "Kids", "Accessories"];
 const SIZES = ["XS", "S", "M", "L", "XL", "XXL"];
 
+function Filters({ selectedCategory, onCategoryChange, priceMax, onPriceChange, selectedSizes, onToggleSize, onClearSizes }) {
+  return (
+    <div className="space-y-8">
+      {/* Category */}
+      <div>
+        <h3 className="text-xs font-bold text-slate-800 uppercase tracking-widest mb-3">Category</h3>
+        <div className="space-y-2">
+          {CATEGORIES.map((cat) => (
+            <label key={cat} className="flex items-center gap-2 cursor-pointer group">
+              <input
+                type="radio"
+                name="category"
+                checked={selectedCategory === cat}
+                onChange={() => onCategoryChange(cat)}
+                className="accent-rose-600"
+              />
+              <span className={`text-sm ${selectedCategory === cat ? "text-rose-600 font-semibold" : "text-slate-600 group-hover:text-rose-500"} transition-colors`}>
+                {cat}
+              </span>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      {/* Price */}
+      <div>
+        <h3 className="text-xs font-bold text-slate-800 uppercase tracking-widest mb-3">
+          Max Price: <span className="text-rose-600">${priceMax}</span>
+        </h3>
+        <input
+          type="range"
+          min={20}
+          max={300}
+          value={priceMax}
+          onChange={(e) => onPriceChange(Number(e.target.value))}
+          className="w-full accent-rose-600"
+        />
+        <div className="flex justify-between text-xs text-slate-400 mt-1">
+          <span>$20</span>
+          <span>$300</span>
+        </div>
+      </div>
+
+      {/* Sizes */}
+      <div>
+        <h3 className="text-xs font-bold text-slate-800 uppercase tracking-widest mb-3">Size</h3>
+        <div className="flex flex-wrap gap-2">
+          {SIZES.map((size) => (
+            <button
+              key={size}
+              onClick={() => onToggleSize(size)}
+              className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-all ${
+                selectedSizes.includes(size)
+                  ? "bg-rose-600 text-white border-rose-600"
+                  : "border-slate-200 text-slate-600 hover:border-rose-400 hover:text-rose-500"
+              }`}
+            >
+              {size}
+            </button>
+          ))}
+        </div>
+        {selectedSizes.length > 0 && (
+          <button
+            onClick={onClearSizes}
+            className="mt-2 text-xs text-slate-400 hover:text-rose-500"
+          >
+            Clear sizes
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function ShopPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const urlCategory = searchParams.get("category") || "All";
@@ -61,77 +135,15 @@ export default function ShopPage() {
     return list;
   }, [selectedCategory, selectedSizes, priceMax, sortBy]);
 
-  const Filters = () => (
-    <div className="space-y-8">
-      {/* Category */}
-      <div>
-        <h3 className="text-xs font-bold text-slate-800 uppercase tracking-widest mb-3">Category</h3>
-        <div className="space-y-2">
-          {CATEGORIES.map((cat) => (
-            <label key={cat} className="flex items-center gap-2 cursor-pointer group">
-              <input
-                type="radio"
-                name="category"
-                checked={selectedCategory === cat}
-                onChange={() => handleCategoryChange(cat)}
-                className="accent-rose-600"
-              />
-              <span className={`text-sm ${selectedCategory === cat ? "text-rose-600 font-semibold" : "text-slate-600 group-hover:text-rose-500"} transition-colors`}>
-                {cat}
-              </span>
-            </label>
-          ))}
-        </div>
-      </div>
-
-      {/* Price */}
-      <div>
-        <h3 className="text-xs font-bold text-slate-800 uppercase tracking-widest mb-3">
-          Max Price: <span className="text-rose-600">${priceMax}</span>
-        </h3>
-        <input
-          type="range"
-          min={20}
-          max={300}
-          value={priceMax}
-          onChange={(e) => setPriceMax(Number(e.target.value))}
-          className="w-full accent-rose-600"
-        />
-        <div className="flex justify-between text-xs text-slate-400 mt-1">
-          <span>$20</span>
-          <span>$300</span>
-        </div>
-      </div>
-
-      {/* Sizes */}
-      <div>
-        <h3 className="text-xs font-bold text-slate-800 uppercase tracking-widest mb-3">Size</h3>
-        <div className="flex flex-wrap gap-2">
-          {SIZES.map((size) => (
-            <button
-              key={size}
-              onClick={() => toggleSize(size)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-all ${
-                selectedSizes.includes(size)
-                  ? "bg-rose-600 text-white border-rose-600"
-                  : "border-slate-200 text-slate-600 hover:border-rose-400 hover:text-rose-500"
-              }`}
-            >
-              {size}
-            </button>
-          ))}
-        </div>
-        {selectedSizes.length > 0 && (
-          <button
-            onClick={() => setSelectedSizes([])}
-            className="mt-2 text-xs text-slate-400 hover:text-rose-500"
-          >
-            Clear sizes
-          </button>
-        )}
-      </div>
-    </div>
-  );
+  const filterProps = {
+    selectedCategory,
+    onCategoryChange: handleCategoryChange,
+    priceMax,
+    onPriceChange: setPriceMax,
+    selectedSizes,
+    onToggleSize: toggleSize,
+    onClearSizes: () => setSelectedSizes([]),
+  };
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -147,7 +159,7 @@ export default function ShopPage() {
         {/* Desktop Sidebar */}
         <aside className="hidden lg:block w-56 shrink-0">
           <div className="sticky top-24">
-            <Filters />
+            <Filters {...filterProps} />
           </div>
         </aside>
 
@@ -216,7 +228,7 @@ export default function ShopPage() {
                 </svg>
               </button>
             </div>
-            <Filters />
+            <Filters {...filterProps} />
             <button
               onClick={() => setMobileFiltersOpen(false)}
               className="mt-8 w-full bg-rose-600 text-white py-3 rounded-xl font-semibold text-sm"

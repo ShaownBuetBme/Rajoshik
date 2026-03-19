@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import products from "../data/products";
 import ProductCard from "../components/ProductCard";
-import { useCart } from "../context/CartContext";
+import { useCart } from "../context/useCart";
 
 function StarRating({ rating, count }) {
   return (
